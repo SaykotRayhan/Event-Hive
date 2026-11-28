@@ -34,3 +34,5 @@ const auth = (...roles: TRole[]) => {
     next();
   };
 };
+
+export default auth;
