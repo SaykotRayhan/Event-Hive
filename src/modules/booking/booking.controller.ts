@@ -26,7 +26,20 @@ const getMyBookings = async (
   req: Request,
   res: Response,
   next: NextFunction,
-) => {};
+) => {
+  try {
+    const bookings = await BookingService.getMyBookings(req.user!.id);
+
+    apiResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Bookings retrieved successfully",
+      data: bookings,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 const cancelBooking = async (
   req: Request,
   res: Response,
