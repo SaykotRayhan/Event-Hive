@@ -1,5 +1,5 @@
 export type TJwtPayload = {
   id: number;
-  role: string;
+  role: TRole;
 };
 export type TRole = "attendee" | "organizer";

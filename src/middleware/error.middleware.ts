@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { ZodError } from "zod";
 import AppError from "../utils/appError";
-import sendResponse from "../utils/apiResponse";
+import apiResponse from "../utils/apiResponse";
 
 const globalErrorHandler = (
   err: any,
@@ -11,7 +11,7 @@ const globalErrorHandler = (
 ) => {
   // Zod validation errors
   if (err instanceof ZodError) {
-    return sendResponse(res, {
+    return apiResponse(res, {
       statusCode: 400,
       success: false,
       message: "Validation Error",
@@ -24,16 +24,24 @@ const globalErrorHandler = (
 
   // Custom AppError
   if (err instanceof AppError) {
-    return sendResponse(res, {
+    return apiResponse(res, {
       statusCode: err.statusCode,
       success: false,
       message: err.message,
     });
   }
 
+  if (err instanceof SyntaxError && "body" in err) {
+    return apiResponse(res, {
+      statusCode: 400,
+      success: false,
+      message: "Invalid JSON in request body",
+    });
+  }
+
   // Any other error
   console.error(err);
-  return sendResponse(res, {
+  return apiResponse(res, {
     statusCode: 500,
     success: false,
     message: "Internal Server Error",
