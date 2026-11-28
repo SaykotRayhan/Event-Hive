@@ -6,10 +6,10 @@ dotenv.config({
 });
 
 const env = {
-  port: process.env.PORT || 4000,
-  connection_string: process.env.DATABASE_URL as string,
+  port: process.env.PORT || 3000,
+  databaseUrl: process.env.DATABASE_URL as string,
   jwt_secret: process.env.JWT_SECRET as string,
-  jwt_refresh_secret: process.env.JWT_REFRESH_SECRET as string,
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN as string,
 };
 
 export default env;

@@ -1,6 +1,8 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import globalErrorHandler from "./middleware/error.middleware";
+import { authRoutes } from "./modules/auth/auth.route";
 
 const app = express();
 
@@ -19,8 +21,13 @@ app.use(
   }),
 );
 
+app.use("/api/v1/auth", authRoutes);
+
 app.get("/", (req, res) => {
-  res.send("Hello, World Again!");
+  res.send("Hello, World!");
 });
+
+// Middleware: handles errors globally
+app.use(globalErrorHandler);
 
 export default app;
