@@ -68,10 +68,19 @@ const getEventById = async (
   }
 };
 
+const deleteEvent = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { id } = eventIdSchema.parse(req.params);
+    await EventService.deleteEvent(id, req.user!.id);
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const EventController = {
   createEvent,
   getAllEvents,
   getEventById,
   //   updateEvent,
-  //   deleteEvent,
+  deleteEvent,
 };
