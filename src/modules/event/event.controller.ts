@@ -68,6 +68,24 @@ const getEventById = async (
   }
 };
 
+const updateEvent = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { id } = eventIdSchema.parse(req.params);
+    const payload = updateEventSchema.parse(req.body);
+
+    const event = await EventService.updateEvent(id, req.user!.id, payload);
+
+    apiResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event updated successfully",
+      data: event,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const deleteEvent = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = eventIdSchema.parse(req.params);
@@ -81,6 +99,6 @@ export const EventController = {
   createEvent,
   getAllEvents,
   getEventById,
-  //   updateEvent,
+  updateEvent,
   deleteEvent,
 };

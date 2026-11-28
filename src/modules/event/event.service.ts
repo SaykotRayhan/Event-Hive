@@ -77,6 +77,53 @@ const countSoldTickets = async (eventId: number) => {
   return Number(result.rows[0].sold);
 };
 
+const updateEvent = async (
+  id: number,
+  userId: number,
+  payload: TUpdateEvent,
+) => {
+  await findOwnedEvent(id, userId);
+
+  // Seat adjustment
+  let availableSeats: number | null = null;
+  if (payload.total_seats !== undefined) {
+    const soldTickets = await countSoldTickets(id);
+    availableSeats = payload.total_seats - soldTickets;
+
+    if (availableSeats < 0) {
+      throw new AppError(
+        400,
+        `Total seats cannot be lower than tickets already sold (${soldTickets})`,
+      );
+    }
+  }
+
+  const result = await pool.query(
+    `Update events SET
+       title           = COALESCE($1, title),
+       description     = COALESCE($2, description),
+       category        = COALESCE($3, category),
+       date            = COALESCE($4, date),
+       location        = COALESCE($5, location),
+       total_seats     = COALESCE($6, total_seats),
+       price           = COALESCE($7, price),
+       available_seats = COALESCE($8, available_seats)
+    WHERE id = $9
+    RETURNING *`,
+    [
+      payload.title ?? null,
+      payload.description ?? null,
+      payload.category ?? null,
+      payload.date ?? null,
+      payload.location ?? null,
+      payload.total_seats ?? null,
+      payload.price ?? null,
+      availableSeats,
+      id,
+    ],
+  );
+  return result.rows[0];
+};
 const deleteEvent = async (id: number, userId: number) => {
   await findOwnedEvent(id, userId);
 
@@ -95,6 +142,6 @@ export const EventService = {
   createEvent,
   getAllEvents,
   getEventById,
-  //   updateEvent,
+  updateEvent,
   deleteEvent,
 };
