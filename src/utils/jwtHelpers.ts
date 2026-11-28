@@ -1,10 +1,7 @@
 import jwt, { type SignOptions } from "jsonwebtoken";
 import env from "../config/env";
+import { TJwtPayload } from "../types/common";
 
-type TJwtPayload = {
-  id: number;
-  role: string;
-};
 const generateToken = (payload: TJwtPayload) => {
   const options: SignOptions = {
     expiresIn: env.jwtExpiresIn as NonNullable<SignOptions["expiresIn"]>,
