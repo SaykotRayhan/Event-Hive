@@ -41,10 +41,23 @@ const getAllEvents = async (search?: string) => {
   return result.rows;
 };
 
+const getEventById = async (id: number) => {
+  const result = await pool.query(
+    `SELECT e.*,
+    json_build_object('id', u.id, 'name', u.name, 'email', u.email) AS organizer
+     FROM events e
+     JOIN users u ON u.id = e.organizer_id
+     WHERE e.id = $1`,
+    [id],
+  );
+  if (!result.rows[0]) throw new AppError(404, "Event not found");
+  return result.rows[0];
+};
+
 export const EventService = {
   createEvent,
   getAllEvents,
-  //   getEventById,
+  getEventById,
   //   updateEvent,
   //   deleteEvent,
 };

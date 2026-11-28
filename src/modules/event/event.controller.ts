@@ -48,10 +48,30 @@ const getAllEvents = async (
   }
 };
 
+const getEventById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id } = eventIdSchema.parse(req.params);
+    const events = await EventService.getEventById(id);
+
+    apiResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Events retrieved successfully",
+      data: events,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const EventController = {
   createEvent,
   getAllEvents,
-  //   getEventById,
+  getEventById,
   //   updateEvent,
   //   deleteEvent,
 };

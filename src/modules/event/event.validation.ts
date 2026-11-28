@@ -18,7 +18,7 @@ export const updateEventSchema = createEventSchema
   });
 
 export const eventIdSchema = z.object({
-  id: z.coerce.number().int().positive("Invalid event id"),
+  id: z.coerce.number().int().positive("Invalid id"),
 });
 
 export type TCreateEvent = z.infer<typeof createEventSchema>;
