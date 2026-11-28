@@ -5,5 +5,6 @@ import { EventController } from "./event.controller";
 const router = Router();
 
 router.post("/", auth("organizer"), EventController.createEvent);
+router.get("/", EventController.getAllEvents);
 
 export const EventRoutes = router;
