@@ -42,16 +42,19 @@ const getAllEvents = async (search?: string) => {
 };
 
 const getEventById = async (id: number) => {
-  const result = await pool.query(
-    `SELECT e.*,
-    json_build_object('id', u.id, 'name', u.name, 'email', u.email) AS organizer
-     FROM events e
-     JOIN users u ON u.id = e.organizer_id
-     WHERE e.id = $1`,
-    [id],
+  const eventResult = await pool.query("SELECT * FROM events WHERE id = $1", [
+    id,
+  ]);
+  const event = eventResult.rows[0];
+
+  if (!event) throw new AppError(404, "Event not found");
+
+  const userResult = await pool.query(
+    "SELECT id, name, email FROM users WHERE id = $1",
+    [event.organizer_id],
   );
-  if (!result.rows[0]) throw new AppError(404, "Event not found");
-  return result.rows[0];
+
+  return { ...event, organizer: userResult.rows[0] };
 };
 
 // Utility function
