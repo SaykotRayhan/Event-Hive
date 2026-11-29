@@ -66,6 +66,46 @@ const getMyBookings = async (userId: number) => {
     created_at: row.created_at,
   }));
 };
-const cancelBooking = async (userId: number, payload: TCreateBooking) => {};
+const cancelBooking = async (bookingId: number, userId: number) => {
+  const result = await pool.query(
+    `SELECT b.*, e.date AS event_date
+     FROM bookings b
+     JOIN events e ON e.id = b.event_id
+     WHERE b.id = $1`,
+    [bookingId],
+  );
+  const booking = result.rows[0];
+
+  if (!booking) throw new AppError(404, "Booking not found");
+  if (booking.attendee_id !== userId)
+    throw new AppError(403, "You are not allowed to cancel this booking");
+  if (booking.status === "cancelled")
+    throw new AppError(409, "Booking is already cancelled");
+  if (new Date(booking.event_date) < new Date())
+    throw new AppError(
+      400,
+      "Cannot cancel a booking after the event has started",
+    );
+
+  // Cancel the booking (only if still confirmed)
+  const updated = await pool.query(
+    `UPDATE bookings
+     SET status = 'cancelled'
+     WHERE id = $1 AND status = 'confirmed'
+     RETURNING *`,
+    [bookingId],
+  );
+  if (!updated.rows[0]) {
+    throw new AppError(409, "Booking is already cancelled");
+  }
+
+  // Return the seats to the event
+  await pool.query(
+    "UPDATE events SET available_seats = available_seats + $1 WHERE id = $2",
+    [booking.tickets_booked, booking.event_id],
+  );
+
+  return updated.rows[0];
+};
 
 export const BookingService = { createBooking, getMyBookings, cancelBooking };
