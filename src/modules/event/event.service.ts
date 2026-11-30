@@ -64,7 +64,7 @@ const findOwnedEvent = async (id: number, userId: number) => {
 
   if (!event) throw new AppError(404, "Event not found");
   if (event.organizer_id !== userId) {
-    throw new AppError(403, "You are not allowed to modify this event");
+    throw new AppError(403, "Not the owner");
   }
 
   return event;
@@ -94,10 +94,7 @@ const updateEvent = async (
     availableSeats = payload.total_seats - soldTickets;
 
     if (availableSeats < 0) {
-      throw new AppError(
-        400,
-        `Total seats cannot be lower than tickets already sold (${soldTickets})`,
-      );
+      throw new AppError(400, `${payload.total_seats} below tickets sold`);
     }
   }
 
@@ -132,10 +129,7 @@ const deleteEvent = async (id: number, userId: number) => {
 
   const soldTickets = await countSoldTickets(id);
   if (soldTickets > 0) {
-    throw new AppError(
-      400,
-      "Cannot delete an event that has confirmed bookings",
-    );
+    throw new AppError(400, "Event has confirmed bookings");
   }
 
   await pool.query("DELETE FROM events WHERE id = $1", [id]);

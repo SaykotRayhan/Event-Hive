@@ -89,6 +89,13 @@ const deleteEvent = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = eventIdSchema.parse(req.params);
     await EventService.deleteEvent(id, req.user!.id);
+
+    apiResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event deleted successfully",
+      data: null,
+    });
   } catch (error) {
     next(error);
   }

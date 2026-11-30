@@ -13,12 +13,15 @@ export const createEventSchema = z.object({
 export const updateEventSchema = createEventSchema
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
-    message: "At least one field is required to update",
+    message: "Empty body",
     path: ["body"],
   });
 
 export const eventIdSchema = z.object({
-  id: z.coerce.number().int().positive("Invalid id"),
+  id: z.coerce
+    .number({ error: "Invalid id" })
+    .int("Invalid id")
+    .positive("Invalid id"),
 });
 
 export type TCreateEvent = z.infer<typeof createEventSchema>;
