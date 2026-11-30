@@ -6,7 +6,10 @@ export const createBookingSchema = z.object({
 });
 
 export const bookingIdSchema = z.object({
-  id: z.coerce.number().int().positive("Invalid booking id"),
+  id: z.coerce
+    .number({ error: "Invalid id" })
+    .int("Invalid id")
+    .positive("Invalid id"),
 });
 
 export type TCreateBooking = z.infer<typeof createBookingSchema>;

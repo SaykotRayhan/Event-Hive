@@ -12,11 +12,11 @@ const createBooking = async (userId: number, payload: TCreateBooking) => {
 
   if (!event) throw new AppError(404, "Event not found");
   if (event.organizer_id === userId)
-    throw new AppError(403, "Organizers cannot book their own event");
+    throw new AppError(403, "Organizer booking own event");
   if (new Date(event.date) < new Date())
-    throw new AppError(400, "Cannot book an event that has already passed");
+    throw new AppError(400, "Event already passed");
   if (event.available_seats < tickets_booked)
-    throw new AppError(400, "Insufficient available seats for this event");
+    throw new AppError(400, "Sold Out / Insufficient seats");
 
   // Checking if enough seat left
   const updated = await pool.query(
@@ -27,7 +27,7 @@ const createBooking = async (userId: number, payload: TCreateBooking) => {
   );
 
   if (updated.rowCount === 0) {
-    throw new AppError(400, "Insufficient available seats for this event");
+    throw new AppError(400, "Sold Out / Insufficient seats");
   }
 
   const totalPrice = Number(event.price) * tickets_booked;
@@ -78,14 +78,11 @@ const cancelBooking = async (bookingId: number, userId: number) => {
 
   if (!booking) throw new AppError(404, "Booking not found");
   if (booking.attendee_id !== userId)
-    throw new AppError(403, "You are not allowed to cancel this booking");
+    throw new AppError(403, "Booking belongs to another user");
   if (booking.status === "cancelled")
-    throw new AppError(409, "Booking is already cancelled");
+    throw new AppError(409, "Already cancelled");
   if (new Date(booking.event_date) < new Date())
-    throw new AppError(
-      400,
-      "Cannot cancel a booking after the event has started",
-    );
+    throw new AppError(400, "Event already passed ");
 
   // Cancel the booking (only if still confirmed)
   const updated = await pool.query(
@@ -96,7 +93,7 @@ const cancelBooking = async (bookingId: number, userId: number) => {
     [bookingId],
   );
   if (!updated.rows[0]) {
-    throw new AppError(409, "Booking is already cancelled");
+    throw new AppError(409, "Already cancelled");
   }
 
   // Return the seats to the event
