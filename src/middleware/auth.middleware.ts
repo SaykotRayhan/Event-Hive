@@ -7,28 +7,25 @@ const auth = (...roles: TRole[]) => {
   return (req: Request, res: Response, next: NextFunction) => {
     const header = req.headers.authorization;
     if (!header) {
-      throw new AppError(401, "Authorization token is missing");
+      throw new AppError(401, "Missing/invalid token");
     }
 
     const token = header.startsWith("Bearer ")
       ? header.slice(7).trim()
       : header.trim();
     if (!token) {
-      throw new AppError(401, "Authorization token is missing");
+      throw new AppError(401, "Missing/invalid token");
     }
 
     let decoded: TJwtPayload;
     try {
       decoded = jwtHelpers.verifyToken(token);
     } catch {
-      throw new AppError(401, "Invalid or expired token");
+      throw new AppError(401, "Missing/invalid token");
     }
 
     if (roles.length > 0 && !roles.includes(decoded.role)) {
-      throw new AppError(
-        403,
-        "You do not have permission to perform this action",
-      );
+      throw new AppError(403, "Caller is not an organizer");
     }
     req.user = decoded;
     next();

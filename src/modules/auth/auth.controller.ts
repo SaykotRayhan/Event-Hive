@@ -26,7 +26,7 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
     apiResponse(res, {
       statusCode: 200,
       success: true,
-      message: "User logged in successfully",
+      message: "Login successful",
       data: result,
     });
   } catch (error) {

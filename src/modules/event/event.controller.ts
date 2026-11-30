@@ -1,6 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
 import apiResponse from "../../utils/apiResponse";
-// import { EventService } from "./event.service";
 import {
   createEventSchema,
   eventIdSchema,

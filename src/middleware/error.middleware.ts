@@ -14,7 +14,7 @@ const globalErrorHandler = (
     return apiResponse(res, {
       statusCode: 400,
       success: false,
-      message: "Validation Error",
+      message: "Validation failure",
       errors: err.issues.map((i) => ({
         field: i.path.join("."),
         message: i.message,
