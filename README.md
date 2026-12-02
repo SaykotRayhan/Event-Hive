@@ -6,12 +6,12 @@ A RESTful backend for an event management and ticket booking platform. Organizer
 
 ## 🔗 Links
 
-|                     |                                                    |
-| ------------------- | -------------------------------------------------- |
-| **Live API**        | https://eventhive-api.example.com                  |
-| **Interview Video** | https://drive.google.com/your-interview-video-link |
+|                     |                                                                          |
+| ------------------- | ------------------------------------------------------------------------ |
+| **Live API**        | https://event-hive-rayhan-64e4.vercel.app                                |
+| **Interview Video** | https://drive.google.com/drive/folders/1I-L2jMHUwm5TJZ6VG4vOL4cXn_kKZg3e |
 
-> Base URL for all endpoints: `https://eventhive-api.example.com/api/v1`
+> Base URL for all endpoints: `https://event-hive-rayhan-64e4.vercel.app/api/v1`
 
 ---
 
